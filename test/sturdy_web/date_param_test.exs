@@ -10,6 +10,17 @@ defmodule SturdyWeb.DateParamTest do
     assert DateParam.fetch(%{}) == {:ok, LocalTime.today()}
   end
 
+  test "fetch_month/1 parses the month param or defaults to this month" do
+    assert DateParam.fetch_month(%{"month" => "2026-11"}) == {:ok, ~D[2026-11-01]}
+    assert DateParam.fetch_month(%{"month" => "2026-13"}) == :error
+    assert DateParam.fetch_month(%{"month" => "2026-11-05"}) == :error
+    assert DateParam.fetch_month(%{}) == {:ok, Date.beginning_of_month(LocalTime.today())}
+  end
+
+  test "month/1 is the month param" do
+    assert DateParam.month(~D[2026-03-31]) == "2026-03"
+  end
+
   test "label/1 is relative near today" do
     today = LocalTime.today()
     assert DateParam.label(today) == "Today"

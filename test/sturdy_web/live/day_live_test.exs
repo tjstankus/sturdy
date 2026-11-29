@@ -34,6 +34,15 @@ defmodule SturdyWeb.DayLiveTest do
     assert has_element?(view, "#today-link")
   end
 
+  test "the date opens the calendar at its month", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/days/#{@date}")
+
+    assert {:ok, _calendar, html} =
+             view |> element("#open-calendar") |> render_click() |> follow_redirect(conn)
+
+    assert html =~ "November 2026"
+  end
+
   test "plans for the day are grouped by movement", %{conn: conn} do
     bench = movement_fixture(%{name: "Bench Press"})
     plan = planned_set_fixture(%{movement_id: bench.id, planned_on: @date, notes: "slow"})

@@ -9,6 +9,7 @@ defmodule Sturdy.Training do
   alias Ecto.Multi
   alias Sturdy.Clock
   alias Sturdy.Repo
+  alias Sturdy.Training.Activity
   alias Sturdy.Training.CompletedSet
   alias Sturdy.Training.Day
   alias Sturdy.Training.PlannedSet
@@ -19,6 +20,14 @@ defmodule Sturdy.Training do
   @doc "See `Sturdy.Training.Day.for_date/1`."
   @spec day(Date.t()) :: [Day.group()]
   defdelegate day(date), to: Day, as: :for_date
+
+  @doc "See `Sturdy.Training.Activity.by_date/1`."
+  @spec activity(Date.Range.t()) :: %{Date.t() => Activity.mark()}
+  defdelegate activity(range), to: Activity, as: :by_date
+
+  @doc "See `Sturdy.Training.Activity.last_workout/1`."
+  @spec last_workout(Date.t()) :: Date.t() | nil
+  defdelegate last_workout(on_or_before), to: Activity
 
   @doc "See `Sturdy.Training.Day.date_of/1`."
   @spec day_of(CompletedSet.t()) :: Date.t()

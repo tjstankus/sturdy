@@ -78,7 +78,14 @@ defmodule SturdyWeb.DayLive do
       </:actions>
 
       <p class="mb-3 text-sm text-base-content/60">
-        {Calendar.strftime(@date, "%A, %B %-d, %Y")}
+        <.link
+          id="open-calendar"
+          navigate={~p"/calendar/#{DateParam.month(@date)}"}
+          class="inline-flex items-center gap-1 active:text-base-content"
+        >
+          <.icon name="hero-calendar-days" class="size-4" />
+          {Calendar.strftime(@date, "%A, %B %-d, %Y")}
+        </.link>
         <.link
           :if={@page_title != "Today"}
           id="today-link"

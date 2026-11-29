@@ -17,6 +17,8 @@ defmodule SturdyWeb.Router do
     live_session :default do
       live "/", DayLive, :today
       live "/days/:date", DayLive, :show
+      live "/calendar", CalendarLive, :show
+      live "/calendar/:month", CalendarLive, :show
       live "/days/:date/plan", PlannedSetLive.New, :new
       live "/days/:date/log", CompletedSetLive.Form, :new
       live "/planned/:id/edit", PlannedSetLive.Edit, :edit
