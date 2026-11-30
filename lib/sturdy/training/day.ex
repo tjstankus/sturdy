@@ -30,8 +30,10 @@ defmodule Sturdy.Training.Day do
   def date_of(%CompletedSet{planned_set: %PlannedSet{planned_on: planned_on}}), do: planned_on
 
   @doc """
-  The day's entries grouped by movement. Groups are ordered by when each
-  movement entered the day; entries within a group by `Entry.sort_key`.
+  The day's entries grouped by movement. Movements with sets still pending
+  come first, then finished ones (nothing left pending: every set done or
+  skipped). Within each part, groups are ordered by when each movement
+  entered the day; entries within a group by `Entry.sort_key`.
   """
   @spec for_date(Date.t()) :: [group()]
   def for_date(%Date{} = date) do
@@ -61,5 +63,7 @@ defmodule Sturdy.Training.Day do
       fn group -> group.entries |> Enum.map(& &1.active_at) |> Enum.min(DateTime) end,
       DateTime
     )
+    |> Enum.split_with(fn group -> Enum.any?(group.entries, &(&1.state == :pending)) end)
+    |> then(fn {in_progress, finished} -> in_progress ++ finished end)
   end
 end

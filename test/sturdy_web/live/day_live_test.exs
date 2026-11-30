@@ -43,6 +43,25 @@ defmodule SturdyWeb.DayLiveTest do
     assert html =~ "November 2026"
   end
 
+  test "finishing a movement's last set moves it below the others", %{conn: conn} do
+    squat = planned_set_fixture(%{movement_id: movement_fixture(%{name: "Squat"}).id})
+    bench = planned_set_fixture(%{movement_id: movement_fixture(%{name: "Bench"}).id})
+    {:ok, view, _html} = live(conn, ~p"/days/#{@date}")
+
+    order = fn ->
+      view
+      |> render()
+      |> LazyHTML.from_document()
+      |> LazyHTML.query("#groups > section")
+      |> LazyHTML.attribute("data-movement")
+    end
+
+    assert order.() == ["Squat", "Bench"]
+    view |> element("#complete-#{squat.id}") |> render_click()
+    assert order.() == ["Bench", "Squat"]
+    assert has_element?(view, "#planned-#{bench.id}")
+  end
+
   test "plans for the day are grouped by movement", %{conn: conn} do
     bench = movement_fixture(%{name: "Bench Press"})
     plan = planned_set_fixture(%{movement_id: bench.id, planned_on: @date, notes: "slow"})

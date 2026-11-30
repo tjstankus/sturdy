@@ -6,6 +6,7 @@ defmodule Sturdy.Training.DayTest do
   import Sturdy.TrainingFixtures
 
   alias Sturdy.Training
+  alias Sturdy.Training.PlannedSet
 
   @date ~D[2026-11-10]
 
@@ -36,13 +37,36 @@ defmodule Sturdy.Training.DayTest do
   test "movement groups are ordered by when each entered the day" do
     planned = planned_set_fixture()
 
-    Repo.update_all(Sturdy.Training.PlannedSet, set: [inserted_at: ~U[2026-11-09 12:00:00Z]])
+    Repo.update_all(PlannedSet, set: [inserted_at: ~U[2026-11-09 12:00:00Z]])
 
     ad_hoc = completed_set_fixture(%{completed_at: ~U[2026-11-10 13:00:00Z]})
 
     assert [first_group, second_group] = Training.day(@date)
     assert first_group.movement.id == planned.movement_id
     assert second_group.movement.id == ad_hoc.movement_id
+  end
+
+  test "finished movements go below those with sets still pending" do
+    [squat, bench, row, press] =
+      for name <- ~w(Squat Bench Row Press), do: movement_fixture(%{name: name})
+
+    # Each movement enters the day an hour after the previous one.
+    plan = fn movement, hour ->
+      planned = planned_set_fixture(%{movement_id: movement.id})
+      at = DateTime.new!(@date, Time.new!(hour, 0, 0))
+
+      Repo.update_all(from(p in PlannedSet, where: p.id == ^planned.id), set: [inserted_at: at])
+      planned
+    end
+
+    {:ok, _} = Training.complete_planned_set(plan.(squat, 10), ~U[2026-11-10 16:00:00Z])
+    plan.(bench, 11)
+    {:ok, _} = Training.skip_planned_set(plan.(row, 12))
+    {:ok, _} = Training.complete_planned_set(plan.(press, 13), ~U[2026-11-10 17:00:00Z])
+    plan.(press, 14)
+
+    # Squat entered the day when it was done (16:00), after Row was planned.
+    assert Enum.map(Training.day(@date), & &1.movement.name) == ~w(Bench Press Row Squat)
   end
 
   test "unplanned sets are placed by local date; 12:30am belongs to the new day" do
