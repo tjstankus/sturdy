@@ -27,6 +27,25 @@ defmodule Sturdy.Acceptance.MovementsSpecTest do
     |> expect_movements(["Push-up"])
   end
 
+  test "movements may differ only by their equipment", %{sturdy: s} do
+    s
+    |> add_movement("Chest Press")
+    |> add_movement("Chest Press", equipment: "Cable")
+    |> add_movement("Chest Press", equipment: "Hammer Strength")
+    |> expect_movement_rejected("chest press", equipment: "CABLE")
+    |> expect_movements(["Chest Press", "Chest Press (Cable)", "Chest Press (Hammer Strength)"])
+  end
+
+  test "a movement is named with its equipment on the day", %{sturdy: s} do
+    s
+    |> given_it_is("2026-11-10 08:00")
+    |> add_movement("Chest Press")
+    |> add_movement("Chest Press", equipment: "Cable")
+    |> plan("Chest Press (Cable)", sets: 2, reps: 10)
+    |> expect_day("Chest Press (Cable)", pending: 2)
+    |> expect_day("Chest Press", pending: 0)
+  end
+
   test "movements are listed alphabetically and can be filtered by tag", %{sturdy: s} do
     s
     |> add_movement("Squat", tags: ["quads"])

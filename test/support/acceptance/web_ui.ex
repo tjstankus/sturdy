@@ -172,6 +172,7 @@ defmodule Sturdy.Acceptance.WebUI do
     %{
       "movement" => %{
         "name" => movement.name,
+        "equipment" => value(movement.equipment),
         "notes" => value(movement.notes),
         "tag_ids" => Enum.map(movement.tags, tag_value),
         "videos" => videos

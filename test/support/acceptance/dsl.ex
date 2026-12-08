@@ -58,7 +58,11 @@ defmodule Sturdy.Acceptance.DSL do
     s
   end
 
-  @doc "A movement exists. Options: `notes:`, `tags:` (names), `videos:` ({label, url})."
+  @doc """
+  A movement exists. Options: `equipment:`, `notes:`, `tags:` (names), `videos:`
+  ({label, url}). A movement with equipment is named with it everywhere else:
+  `"Chest Press (Cable)"`.
+  """
   @spec given_movement(s(), String.t(), keyword()) :: s()
   def given_movement(s, name, opts \\ []) do
     assert Session.call(s, :create_movement, [movement(name, opts)]) == :ok,
@@ -263,6 +267,7 @@ defmodule Sturdy.Acceptance.DSL do
   defp movement(name, opts) do
     %{
       name: name,
+      equipment: opts[:equipment],
       notes: opts[:notes],
       tags: Keyword.get(opts, :tags, []),
       videos:

@@ -40,6 +40,7 @@ defmodule Sturdy.Acceptance.Driver do
 
   @type movement :: %{
           name: String.t(),
+          equipment: String.t() | nil,
           notes: String.t() | nil,
           tags: [String.t()],
           videos: [video()]

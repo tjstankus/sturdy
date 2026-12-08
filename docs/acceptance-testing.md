@@ -243,7 +243,7 @@ parsing.
 
 ### What the specs cover
 
-22 specs, each run on two drivers (44 runs):
+24 specs, each run on two drivers (48 runs):
 
 | File | Rules pinned down |
 |---|---|
@@ -251,7 +251,7 @@ parsing.
 | `completing_spec_test.exs` | marking done records now; reality can differ from the plan; undo; a done plan can't be deleted; late completion stays on the planned day |
 | `skipping_spec_test.exs` | skipping leaves the rest pending; skipping is final; what a pending set allows |
 | `logging_spec_test.exs` | logs default to now; after midnight is the new day; late evening stays on its day; logged alongside planned; logged work can be deleted |
-| `movements_spec_test.exs` | movements carry notes, tags, and videos; names are unique, ignoring case; listed alphabetically and filterable by tag |
+| `movements_spec_test.exs` | movements carry notes, tags, and videos; names are unique, ignoring case; movements may differ only by their equipment, and are named with it on the day; listed alphabetically and filterable by tag |
 
 ## 5. Layer 2: the DSL
 
@@ -394,7 +394,7 @@ restyle or a copy change ("Done" → "Complete") doesn't break the suite.
 
 `Sturdy.Acceptance.Drivers.LiveViewDriver` uses `Phoenix.LiveViewTest`
 in-process: the real router, LiveViews, and database, but no HTTP and no
-JavaScript. It runs all 22 specs in about 1.5 seconds.
+JavaScript. It runs all 24 specs in about 1.5 seconds.
 
 - **State is just a conn.** Every callback mounts a fresh page with
   `live(conn, path)`, so nothing carries over between steps.
