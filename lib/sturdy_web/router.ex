@@ -30,7 +30,6 @@ defmodule SturdyWeb.Router do
       live "/movements/:id/edit", MovementLive.Form, :edit
 
       live "/tags", TagLive.Index, :index
-      live "/bodyweight", BodyweightLive.Index, :index
     end
   end
 

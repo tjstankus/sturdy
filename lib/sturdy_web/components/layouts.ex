@@ -14,8 +14,7 @@ defmodule SturdyWeb.Layouts do
   @tabs [
     {:day, "Day", "hero-calendar-days", "/"},
     {:movements, "Movements", "hero-bolt", "/movements"},
-    {:tags, "Tags", "hero-tag", "/tags"},
-    {:body, "Body", "hero-scale", "/bodyweight"}
+    {:tags, "Tags", "hero-tag", "/tags"}
   ]
 
   @doc """
@@ -66,7 +65,7 @@ defmodule SturdyWeb.Layouts do
         id="tab-bar"
         class="fixed inset-x-0 bottom-0 z-20 border-t border-base-300 bg-base-100 pb-[env(safe-area-inset-bottom)]"
       >
-        <ul class="mx-auto grid max-w-xl grid-cols-4">
+        <ul class="mx-auto grid max-w-xl grid-cols-3">
           <li :for={{tab, label, icon, path} <- @tabs}>
             <.link
               id={"tab-#{tab}"}
