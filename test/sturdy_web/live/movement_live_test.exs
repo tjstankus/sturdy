@@ -25,6 +25,19 @@ defmodule SturdyWeb.MovementLiveTest do
       assert has_element?(view, "#movements-#{squat.id}")
     end
 
+    test "movements that differ only by equipment are told apart", %{conn: conn} do
+      cable = movement_fixture(%{name: "Chest Press", equipment: "Cable"})
+      plain = movement_fixture(%{name: "Chest Press"})
+
+      {:ok, view, _html} = live(conn, ~p"/movements")
+      assert has_element?(view, ~s|#movements-#{cable.id}[data-movement="Chest Press (Cable)"]|)
+      assert has_element?(view, "#movements-#{cable.id}", "Chest Press (Cable)")
+      assert has_element?(view, ~s|#movements-#{plain.id}[data-movement="Chest Press"]|)
+
+      {:ok, _view, html} = live(conn, ~p"/movements/#{cable}")
+      assert html =~ "Chest Press (Cable)"
+    end
+
     test "an unusable tag filter shows everything", %{conn: conn} do
       movement = movement_fixture()
       {:ok, view, _html} = live(conn, ~p"/movements?tag=abc")
@@ -100,6 +113,32 @@ defmodule SturdyWeb.MovementLiveTest do
                |> follow_redirect(conn, ~p"/movements/#{movement}")
 
       assert %{name: "One-arm Row", tags: [_]} = Catalog.get_movement!(movement.id)
+    end
+  end
+
+  describe "equipment" do
+    test "the form takes equipment and suggests what is already in use", %{conn: conn} do
+      movement_fixture(%{name: "Row", equipment: "Cable"})
+      {:ok, view, _html} = live(conn, ~p"/movements/new")
+
+      assert has_element?(view, ~s|#movement_equipment[list="equipment-options"]|)
+      assert has_element?(view, ~s|#equipment-options option[value="Cable"]|)
+
+      params = %{"movement" => %{"name" => "Chest Press", "equipment" => "Cable"}}
+      view |> form("#movement-form", params) |> render_submit()
+
+      assert [%{equipment: "Cable"}] =
+               Enum.filter(Catalog.list_movements(), &(&1.name == "Chest Press"))
+    end
+
+    test "the same name on the same equipment is reported", %{conn: conn} do
+      movement_fixture(%{name: "Row", equipment: "Cable"})
+      {:ok, view, _html} = live(conn, ~p"/movements/new")
+
+      params = %{"movement" => %{"name" => "row", "equipment" => "cable"}}
+
+      assert view |> form("#movement-form", params) |> render_submit() =~
+               "has already been taken"
     end
   end
 

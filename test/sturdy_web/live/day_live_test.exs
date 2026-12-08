@@ -74,6 +74,16 @@ defmodule SturdyWeb.DayLiveTest do
     assert has_element?(view, "#movement-#{bench.id}", "0/1 done")
   end
 
+  test "a movement is named with its equipment", %{conn: conn} do
+    press = movement_fixture(%{name: "Chest Press", equipment: "Cable"})
+    planned_set_fixture(%{movement_id: press.id, planned_on: @date})
+
+    {:ok, view, _html} = live(conn, ~p"/days/#{@date}")
+
+    assert has_element?(view, ~s|#movement-#{press.id}[data-movement="Chest Press (Cable)"]|)
+    assert has_element?(view, "#movement-#{press.id} a", "Chest Press (Cable)")
+  end
+
   test "tapping done completes the plan; undo makes it pending again", %{conn: conn} do
     plan = planned_set_fixture(%{planned_on: @date})
     {:ok, view, _html} = live(conn, ~p"/days/#{@date}")

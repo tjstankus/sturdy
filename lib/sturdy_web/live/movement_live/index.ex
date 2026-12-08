@@ -6,6 +6,7 @@ defmodule SturdyWeb.MovementLive.Index do
   use SturdyWeb, :live_view
 
   alias Sturdy.Catalog
+  alias Sturdy.Catalog.Movement
 
   @impl true
   def mount(_params, _session, socket) do
@@ -71,13 +72,17 @@ defmodule SturdyWeb.MovementLive.Index do
         <li id="no-movements" class="hidden only:block p-6 text-center text-base-content/60">
           No movements yet.
         </li>
-        <li :for={{dom_id, movement} <- @streams.movements} id={dom_id} data-movement={movement.name}>
+        <li
+          :for={{dom_id, movement} <- @streams.movements}
+          id={dom_id}
+          data-movement={Movement.label(movement)}
+        >
           <.link
             navigate={~p"/movements/#{movement}"}
             class="flex items-center gap-3 px-4 py-3 active:bg-base-200"
           >
             <div class="min-w-0 flex-1">
-              <p class="font-medium">{movement.name}</p>
+              <p class="font-medium">{Movement.label(movement)}</p>
               <p :if={movement.tags != []} class="truncate text-xs text-base-content/60">
                 {Enum.map_join(movement.tags, ", ", & &1.name)}
               </p>

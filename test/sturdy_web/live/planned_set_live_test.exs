@@ -19,6 +19,13 @@ defmodule SturdyWeb.PlannedSetLiveTest do
       assert {:error, {:live_redirect, %{to: "/"}}} = live(conn, ~p"/days/bad/plan")
     end
 
+    test "movements are offered with their equipment", %{conn: conn} do
+      press = movement_fixture(%{name: "Chest Press", equipment: "Cable"})
+      {:ok, view, _html} = live(conn, ~p"/days/2026-11-10/plan")
+
+      assert has_element?(view, ~s|option[value="#{press.id}"]|, "Chest Press (Cable)")
+    end
+
     test "3 sets per side on two dates", %{conn: conn} do
       movement = movement_fixture()
       {:ok, view, _html} = live(conn, ~p"/days/2026-11-10/plan?movement_id=#{movement.id}")

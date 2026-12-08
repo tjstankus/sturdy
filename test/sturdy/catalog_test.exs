@@ -159,6 +159,51 @@ defmodule Sturdy.CatalogTest do
       assert [%Movement{name: "Bench"}] = Catalog.list_movements(tag_id: tag.id)
     end
 
+    test "movements may share a name when their equipment differs" do
+      movement_fixture(%{name: "Chest Press"})
+      assert {:ok, cable} = Catalog.create_movement(%{name: "Chest Press", equipment: "Cable"})
+
+      assert {:ok, _} =
+               Catalog.create_movement(%{name: "Chest Press", equipment: "Hammer Strength"})
+
+      assert {:ok, %Movement{equipment: "Machine"}} =
+               Catalog.update_movement(reload(cable), %{equipment: "Machine"})
+    end
+
+    test "a name and its equipment are unique together regardless of case" do
+      movement_fixture(%{name: "Chest Press", equipment: "Cable"})
+
+      assert {:error, changeset} =
+               Catalog.create_movement(%{name: "chest press", equipment: "CABLE"})
+
+      assert %{name: ["has already been taken"]} = errors_on(changeset)
+
+      plain = movement_fixture(%{name: "Chest Press"})
+      assert {:error, changeset} = Catalog.update_movement(reload(plain), %{equipment: " cable "})
+      assert %{name: ["has already been taken"]} = errors_on(changeset)
+    end
+
+    test "list_movements/1 puts movements of one name in order of their equipment" do
+      movement_fixture(%{name: "Row", equipment: "machine"})
+      movement_fixture(%{name: "Row", equipment: "Cable"})
+      movement_fixture(%{name: "Row"})
+      movement_fixture(%{name: "Bench"})
+
+      assert Enum.map(Catalog.list_movements(), &Movement.label/1) ==
+               ["Bench", "Row", "Row (Cable)", "Row (machine)"]
+    end
+
+    test "list_equipment/0 lists each equipment in use once, alphabetically" do
+      assert Catalog.list_equipment() == []
+
+      movement_fixture(%{equipment: "machine"})
+      movement_fixture(%{equipment: "Cable"})
+      movement_fixture(%{equipment: "Cable"})
+      movement_fixture()
+
+      assert Catalog.list_equipment() == ["Cable", "machine"]
+    end
+
     test "delete removes the movement and its videos" do
       movement = movement_fixture(%{videos: %{"0" => %{url: "https://a.com/1"}}})
       assert {:ok, _} = Catalog.delete_movement(movement)

@@ -69,5 +69,37 @@ defmodule Sturdy.Catalog.SchemasTest do
 
       assert %{videos: [%{url: ["must be an http or https URL"]}]} = errors_on(changeset)
     end
+
+    test "equipment is optional and trimmed, and only spaces is none" do
+      change = fn attrs -> Movement.changeset(%Movement{videos: []}, attrs) end
+
+      assert change.(%{name: "Plank"}).valid?
+
+      assert Ecto.Changeset.get_change(change.(%{name: "Row", equipment: "  Cable "}), :equipment) ==
+               "Cable"
+
+      with_spaces = change.(%{name: "Row", equipment: "   "})
+      assert with_spaces.valid?
+      assert Ecto.Changeset.get_field(with_spaces, :equipment) == nil
+    end
+
+    test "equipment is at most 100 characters" do
+      changeset =
+        Movement.changeset(%Movement{videos: []}, %{
+          name: "Row",
+          equipment: String.duplicate("x", 101)
+        })
+
+      assert %{equipment: ["should be at most 100 character(s)"]} = errors_on(changeset)
+    end
+  end
+
+  describe "Movement.label/1" do
+    test "is the name, with the equipment when there is some" do
+      assert Movement.label(%Movement{name: "Chest Press"}) == "Chest Press"
+
+      assert Movement.label(%Movement{name: "Chest Press", equipment: "Cable"}) ==
+               "Chest Press (Cable)"
+    end
   end
 end

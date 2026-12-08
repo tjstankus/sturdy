@@ -6,6 +6,7 @@ defmodule SturdyWeb.MovementLive.Show do
   use SturdyWeb, :live_view
 
   alias Sturdy.Catalog
+  alias Sturdy.Catalog.Movement
   alias Sturdy.LocalTime
   alias Sturdy.Training
   alias SturdyWeb.Errors
@@ -17,7 +18,7 @@ defmodule SturdyWeb.MovementLive.Show do
 
     {:ok,
      socket
-     |> assign(page_title: movement.name, movement: movement, today: LocalTime.today())
+     |> assign(page_title: Movement.label(movement), movement: movement, today: LocalTime.today())
      |> stream(:recent, Training.recent_completed_sets(movement.id))}
   end
 
@@ -36,7 +37,12 @@ defmodule SturdyWeb.MovementLive.Show do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} title={@movement.name} tab={:movements} back={~p"/movements"}>
+    <Layouts.app
+      flash={@flash}
+      title={Movement.label(@movement)}
+      tab={:movements}
+      back={~p"/movements"}
+    >
       <:actions>
         <.link
           id="edit-movement"

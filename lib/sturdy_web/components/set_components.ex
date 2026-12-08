@@ -12,7 +12,7 @@ defmodule SturdyWeb.SetComponents do
   attr :movements, :list, required: true
 
   def movement_select(assigns) do
-    assigns = assign(assigns, :options, Enum.map(assigns.movements, &{&1.name, &1.id}))
+    assigns = assign(assigns, :options, Enum.map(assigns.movements, &{Movement.label(&1), &1.id}))
 
     ~H"""
     <.input
@@ -80,7 +80,7 @@ defmodule SturdyWeb.SetComponents do
   def movement_link(assigns) do
     ~H"""
     <.link navigate={~p"/movements/#{@movement}"} class={["font-semibold hover:underline", @class]}>
-      {@movement.name}
+      {Movement.label(@movement)}
     </.link>
     """
   end

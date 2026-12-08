@@ -7,6 +7,7 @@ defmodule SturdyWeb.DayLive do
 
   import SturdyWeb.SetComponents
 
+  alias Sturdy.Catalog.Movement
   alias Sturdy.Training
   alias Sturdy.Training.Day.Entry
   alias SturdyWeb.DateParam
@@ -106,7 +107,7 @@ defmodule SturdyWeb.DayLive do
         <section
           :for={{dom_id, group} <- @streams.groups}
           id={dom_id}
-          data-movement={group.movement.name}
+          data-movement={Movement.label(group.movement)}
           class="overflow-hidden rounded-box bg-base-100 shadow-sm"
         >
           <header class="flex items-baseline justify-between px-4 pt-3 pb-1">

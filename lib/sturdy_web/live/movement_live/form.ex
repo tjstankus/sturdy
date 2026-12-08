@@ -28,7 +28,8 @@ defmodule SturdyWeb.MovementLive.Form do
        page_title: page_title,
        back: back,
        movement: movement,
-       categories: Catalog.list_tag_categories()
+       categories: Catalog.list_tag_categories(),
+       equipment: Catalog.list_equipment()
      )
      |> assign(form: to_form(Catalog.change_movement(movement)))}
   end
@@ -76,6 +77,16 @@ defmodule SturdyWeb.MovementLive.Form do
             placeholder="e.g. Paused Bench Press"
             autocomplete="off"
           />
+          <.input
+            field={@form[:equipment]}
+            label="Equipment (optional)"
+            placeholder="e.g. Cable"
+            list="equipment-options"
+            autocomplete="off"
+          />
+          <datalist id="equipment-options">
+            <option :for={equipment <- @equipment} value={equipment} />
+          </datalist>
           <.input field={@form[:notes]} type="textarea" label="Notes & cues" rows="3" />
         </section>
 

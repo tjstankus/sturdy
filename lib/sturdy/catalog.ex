@@ -83,7 +83,8 @@ defmodule Sturdy.Catalog do
   # Movements
 
   @doc """
-  Movements alphabetically, with tags preloaded.
+  Movements alphabetically, those of one name by their equipment, with tags
+  preloaded.
 
   Options:
     * `:tag_id` — only movements carrying this tag
@@ -97,8 +98,25 @@ defmodule Sturdy.Catalog do
 
     Movement
     |> by_tag.(Keyword.get(opts, :tag_id))
-    |> order_by([m], fragment("lower(?)", m.name))
+    |> order_by([m], [
+      fragment("lower(?)", m.name),
+      fragment("lower(coalesce(?, ''))", m.equipment)
+    ])
     |> preload(:tags)
+    |> Repo.all()
+  end
+
+  @doc """
+  Every equipment in use, once each, alphabetically: what a movement's form
+  suggests, so that one kind of equipment keeps one spelling.
+  """
+  @spec list_equipment() :: [String.t()]
+  def list_equipment do
+    Movement
+    |> where([m], not is_nil(m.equipment))
+    |> group_by([m], m.equipment)
+    |> order_by([m], [fragment("lower(?)", m.equipment), m.equipment])
+    |> select([m], m.equipment)
     |> Repo.all()
   end
 
